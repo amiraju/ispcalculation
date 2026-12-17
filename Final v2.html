@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISP Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand-1: #0ea5e9;
+    --brand-2: #6366f1;
+    --brand-3: #a855f7;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --dark: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0f172a;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(14,165,233,0.25) 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(168,85,247,0.25) 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(99,102,241,0.15) 0%, transparent 60%);
+    min-height: 100vh;
+    padding: 24px 16px;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow:
+      0 25px 80px rgba(0,0,0,0.5),
+      0 0 0 1px rgba(255,255,255,0.05);
+    overflow: hidden;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #a855f7 100%);
+    color: white;
+    padding: 36px 32px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -60%; left: -10%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-logo {
+    width: 64px;
+    height: 64px;
+    background: #ffffff;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    overflow: hidden;
+    padding: 6px;
+    flex-shrink: 0;
+  }
+
+  .brand-logo img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .brand-logo .logo-fallback {
+    display: none;
+    width: 100%; height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #0ea5e9, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .brand-text h1 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .brand-text p {
+    font-size: 12px;
+    opacity: 0.85;
+    margin-top: 2px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .header-title { text-align: right; }
+  .header-title h2 { font-size: 18px; font-weight: 700; opacity: 0.95; }
+  .header-title p { font-size: 12px; opacity: 0.8; margin-top: 4px; }
+
+  /* ===== BODY ===== */
+  .body { padding: 32px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--dark);
+    margin: 28px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title:first-child { margin-top: 0; }
+
+  .section-title::before {
+    content: '';
+    width: 4px; height: 16px;
+    background: linear-gradient(180deg, var(--brand-1), var(--brand-3));
+    border-radius: 2px;
+  }
+
+  /* ===== INPUT GRID ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .field label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 7px;
+    letter-spacing: 0.2px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    background: #fff;
+    color: var(--dark);
+  }
+
+  .field input:hover { border-color: #cbd5e1; }
+
+  .field input:focus {
+    outline: none;
+    border-color: var(--brand-1);
+    box-shadow: 0 0 0 4px rgba(14,165,233,0.12);
+    background: #f8fafc;
+  }
+
+  .field small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .pct-highlight {
+    background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%) !important;
+    border-color: var(--brand-1) !important;
+  }
+
+  .pct-highlight:focus {
+    background: #fff !important;
+    border-color: var(--brand-2) !important;
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.15) !important;
+  }
+
+  /* ===== NTTN BOX ===== */
+  .nttn-field input.auto-mode {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #10b981;
+    color: #065f46;
+  }
+
+  .nttn-field input.manual-mode {
+    background: #fff7ed;
+    border-color: #f97316;
+    color: #9a3412;
+  }
+
+  .mode-badge {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .mode-badge.auto { background: #d1fae5; color: #065f46; }
+  .mode-badge.manual { background: #fed7aa; color: #9a3412; }
+
+  .reset-auto-btn {
+    display: none;
+    background: #fff;
+    border: 1px solid #f97316;
+    color: #ea580c;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-auto-btn:hover { background: #f97316; color: #fff; }
+  .reset-auto-btn.show { display: inline-block; }
+
+  /* ===== BANDWIDTH CARDS ===== */
+  .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    border: 1.5px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+    background: var(--accent, var(--brand-1));
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+    border-color: var(--accent, var(--brand-1));
+  }
+
+  .card .label {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 700;
+  }
+
+  .card .value {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: -0.5px;
+  }
+
+  .card .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* ===== TABLE ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 0 0 1px var(--border);
+    margin-bottom: 8px;
+  }
+
+  th {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.15s; }
+  tbody tr:hover { background: #f8fafc; }
+
+  .subtotal-row {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    font-weight: 800;
+    color: #065f46 !important;
+    border-top: 2px solid #10b981;
+  }
+
+  .subtotal-row td { color: #065f46; font-size: 14.5px; }
+  .subtotal-row:hover { background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important; }
+
+  .total-row {
+    background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%) !important;
+    font-weight: 700;
+    color: #1e3a8a !important;
+  }
+
+  .total-row td { color: #1e3a8a; }
+  .total-row:hover { background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%) !important; }
+
+  .right { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .tier-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ===== PROFIT / LOSS ===== */
+  .profit, .loss {
+    padding: 28px;
+    border-radius: 16px;
+    text-align: center;
+    color: white;
+    margin-top: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .profit {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 12px 32px rgba(16,185,129,0.35);
+  }
+
+  .loss {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    box-shadow: 0 12px 32px rgba(239,68,68,0.35);
+  }
+
+  .profit::before, .loss::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .profit h2, .loss h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.95;
+    margin-bottom: 10px;
+    font-weight: 700;
+    position: relative;
+  }
+
+  .profit .amount, .loss .amount {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    position: relative;
+  }
+
+  .note {
+    font-size: 12px;
+    opacity: 0.92;
+    margin-top: 10px;
+    position: relative;
+    font-weight: 500;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #94a3b8;
+    padding: 20px 32px;
+    text-align: center;
+    font-size: 13px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  footer .dev { color: #e2e8f0; font-weight: 600; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .body { padding: 22px 18px; }
+    header { padding: 28px 20px 24px; }
+    .header-content { flex-direction: column; align-items: flex-start; text-align: left; }
+    .header-title { text-align: left; }
+    .brand-logo { width: 54px; height: 54px; padding: 5px; }
+    .brand-text h1 { font-size: 20px; }
+    .profit .amount, .loss .amount { font-size: 30px; }
+    footer { padding: 18px 20px; font-size: 12px; }
+    th, td { padding: 11px 10px; font-size: 13px; }
+    th { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-content">
+      <div class="brand">
+        <div class="brand-logo">
+          <img
+            src="https://www.google.com/s2/favicons?domain=accesstel.net&sz=128"
+            alt="AccessTEL"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          >
+          <span class="logo-fallback">A</span>
+        </div>
+        <div class="brand-text">
+          <h1>AccessTEL</h1>
+          <p>Internet Service Provider</p>
+        </div>
+      </div>
+      <div class="header-title">
+        <h2>ISP Calculator</h2>
+        <p>NTTN • Upstream • Profit / Loss</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <div class="section-title">Inputs</div>
+    <div class="grid">
+      <div class="field">
+        <label>Number of Users</label>
+        <input type="number" id="users" value="435" min="1" step="1">
+        <small>Total active subscribers</small>
+      </div>
+      <div class="field">
+        <label>Selling Price / User (TK/month)</label>
+        <input type="number" id="revPerUser" value="500" min="0" step="1">
+        <small>Base monthly subscription per user</small>
+      </div>
+      <div class="field">
+        <label>Apply % on Price</label>
+        <input type="number" id="pricePct" value="50" min="0" step="0.1" class="pct-highlight">
+        <small>100 = base · 115 = +15% VAT · 95 = −5% discount</small>
+      </div>
+      <div class="field">
+        <label>IIG Price (TK/Mbps)</label>
+        <input type="number" id="iigPrice" value="157" min="0" step="0.01">
+        <small>International gateway</small>
+      </div>
+      <div class="field">
+        <label>GGC Price (TK/Mbps)</label>
+        <input type="number" id="ggcPrice" value="18" min="0" step="0.01">
+        <small>Google cache</small>
+      </div>
+      <div class="field">
+        <label>FNA Price (TK/Mbps)</label>
+        <input type="number" id="fnaPrice" value="18" min="0" step="0.01">
+        <small>Facebook cache</small>
+      </div>
+      <div class="field">
+        <label>CDN Price (TK/Mbps)</label>
+        <input type="number" id="cdnPrice" value="50" min="0" step="0.01">
+        <small>CDN provider price</small>
+      </div>
+
+      <!-- NEW: NTTN Bandwidth input box -->
+      <div class="field nttn-field">
+        <label>
+          <span>NTTN Bandwidth (Mbps)</span>
+          <span>
+            <span class="mode-badge auto" id="nttnBwModeBadge">AUTO</span>
+            <button type="button" class="reset-auto-btn" id="resetBwBtn">↺ Auto</button>
+          </span>
+        </label>
+        <input type="number" id="nttnBw" value="0" min="0" step="0.01" class="auto-mode">
+        <small id="nttnBwSubtext">Auto: users × 3 Mbps</small>
+      </div>
+
+      <!-- NTTN TOTAL PRICE BOX -->
+      <div class="field nttn-field">
+        <label>
+          <span>NTTN Total Price (TK/month)</span>
+          <span>
+            <span class="mode-badge auto" id="nttnModeBadge">AUTO</span>
+            <button type="button" class="reset-auto-btn" id="resetAutoBtn">↺ Auto</button>
+          </span>
+        </label>
+        <input type="number" id="nttnTotal" value="0" min="0" step="1" class="auto-mode">
+        <small id="nttnSubtext">Auto flat tier calculation</small>
+      </div>
+    </div>
+
+    <div class="section-title">Bandwidth Breakdown</div>
+    <div class="results" id="bwResults"></div>
+
+    <div class="section-title">Cost &amp; Revenue Breakdown</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th class="right">Bandwidth (Mbps)</th>
+          <th class="right">Rate (TK/Mbps)</th>
+          <th class="right">Cost (TK/month)</th>
+        </tr>
+      </thead>
+      <tbody id="costTable"></tbody>
+    </table>
+
+    <div id="profitLossBox"></div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    © <span id="year"></span> — All Rights Reserved
+    &nbsp;·&nbsp;
+    Developed by <span class="dev">Raju</span>
+  </footer>
+
+</div>
+
+<script>
+// ============ CONFIG ============
+const NTTN_PER_USER = 3;
+const IIG_PER_USER  = 0.45;
+const GGC_PER_USER  = 1.1;
+const FNA_PER_USER  = 0.9;
+const CDN_PER_USER  = 0.3;
+
+const GB_IN_MBPS = 1024;
+const GB_5  = 5  * GB_IN_MBPS;
+const GB_10 = 10 * GB_IN_MBPS;
+
+let nttnBwManual = false;
+let nttnPriceManual = false;
+
+// ============ NTTN Flat Tier ============
+function getNTTNRate(bwMbps) {
+  return bwMbps > GB_5 ? 19 : 20;
+}
+
+function calcNTTNCost(bwMbps) {
+  if (bwMbps <= 0) return 0;
+  return bwMbps * getNTTNRate(bwMbps);
+}
+
+// ============ Formatting ============
+function fmt(n, digits = 2) {
+  return n.toLocaleString('en-IN', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  });
+}
+
+// ============ Main ============
+function calc() {
+  const users     = Math.max(0, parseFloat(document.getElementById('users').value) || 0);
+  const basePrice = Math.max(0, parseFloat(document.getElementById('revPerUser').value) || 0);
+  const pricePct  = Math.max(0, parseFloat(document.getElementById('pricePct').value) || 0);
+  const iigPrice  = Math.max(0, parseFloat(document.getElementById('iigPrice').value) || 0);
+  const ggcPrice  = Math.max(0, parseFloat(document.getElementById('ggcPrice').value) || 0);
+  const fnaPrice  = Math.max(0, parseFloat(document.getElementById('fnaPrice').value) || 0);
+  const cdnPrice  = Math.max(0, parseFloat(document.getElementById('cdnPrice').value) || 0);
+
+  const effectivePricePerUser = basePrice * (pricePct / 100);
+
+  // ---- NTTN BW: AUTO vs MANUAL ----
+  const autoNttnBW = users * NTTN_PER_USER;
+  const nttnBwInput   = document.getElementById('nttnBw');
+  const nttnBwBadge   = document.getElementById('nttnBwModeBadge');
+  const resetBwBtn    = document.getElementById('resetBwBtn');
+  const nttnBwSubtext = document.getElementById('nttnBwSubtext');
+
+  let nttnBW;
+  if (!nttnBwManual) {
+    nttnBwInput.value = Math.round(autoNttnBW * 100) / 100;
+    nttnBW = autoNttnBW;
+    nttnBwInput.classList.add('auto-mode');
+    nttnBwInput.classList.remove('manual-mode');
+    nttnBwBadge.textContent = 'AUTO';
+    nttnBwBadge.className = 'mode-badge auto';
+    resetBwBtn.classList.remove('show');
+    nttnBwSubtext.textContent = `Auto: ${users} users × ${NTTN_PER_USER} Mbps`;
+  } else {
+    nttnBW = Math.max(0, parseFloat(nttnBwInput.value) || 0);
+    nttnBwInput.classList.remove('auto-mode');
+    nttnBwInput.classList.add('manual-mode');
+    nttnBwBadge.textContent = 'MANUAL';
+    nttnBwBadge.className = 'mode-badge manual';
+    resetBwBtn.classList.add('show');
+    nttnBwSubtext.textContent = 'Manual override — click ↺ Auto to reset';
+  }
+
+  // ---- Other bandwidth ----
+  const iigBW  = users * IIG_PER_USER;
+  const ggcBW  = users * GGC_PER_USER;
+  const fnaBW  = users * FNA_PER_USER;
+  const cdnBW  = users * CDN_PER_USER;
+  const totalUsage = iigBW + ggcBW + fnaBW + cdnBW;
+
+  // ---- NTTN Price: AUTO vs MANUAL ----
+  const nttnRate     = getNTTNRate(nttnBW);
+  const autoNttnCost = calcNTTNCost(nttnBW);
+  const tierLabel    = nttnBW > GB_5 ? '5–10G tier' : '1–5G tier';
+
+  const nttnTotalInput = document.getElementById('nttnTotal');
+  const nttnModeBadge  = document.getElementById('nttnModeBadge');
+  const resetAutoBtn   = document.getElementById('resetAutoBtn');
+  const nttnSubtext    = document.getElementById('nttnSubtext');
+
+  let nttnCost;
+  if (!nttnPriceManual) {
+    nttnTotalInput.value = Math.round(autoNttnCost * 100) / 100;
+    nttnCost = autoNttnCost;
+    nttnTotalInput.classList.add('auto-mode');
+    nttnTotalInput.classList.remove('manual-mode');
+    nttnModeBadge.textContent = 'AUTO';
+    nttnModeBadge.className = 'mode-badge auto';
+    resetAutoBtn.classList.remove('show');
+    nttnSubtext.textContent = `Auto: ${fmt(nttnBW)} Mbps × ${nttnRate} TK/Mbps`;
+  } else {
+    nttnCost = Math.max(0, parseFloat(nttnTotalInput.value) || 0);
+    nttnTotalInput.classList.remove('auto-mode');
+    nttnTotalInput.classList.add('manual-mode');
+    nttnModeBadge.textContent = 'MANUAL';
+    nttnModeBadge.className = 'mode-badge manual';
+    resetAutoBtn.classList.add('show');
+    nttnSubtext.textContent = 'Manual override — click ↺ Auto to reset';
+  }
+
+  const iigCost = iigBW * iigPrice;
+  const ggcCost = ggcBW * ggcPrice;
+  const fnaCost = fnaBW * fnaPrice;
+  const cdnCost = cdnBW * cdnPrice;
+
+  const upstreamCost = iigCost + ggcCost + fnaCost + cdnCost;
+  const totalCost    = nttnCost + upstreamCost;
+  const totalRevenue = users * effectivePricePerUser;
+  const profit       = totalRevenue - totalCost;
+
+  const cards = [
+    { label: 'NTTN BW',     value: fmt(nttnBW) + ' Mbps',   sub: fmt(nttnBW / 1024) + ' Gbps · ' + nttnRate + ' TK/Mbps', accent: '#0ea5e9' },
+    { label: 'IIG Usage',   value: fmt(iigBW)  + ' Mbps',   sub: '', accent: '#10b981' },
+    { label: 'GGC Usage',   value: fmt(ggcBW)  + ' Mbps',   sub: '', accent: '#f59e0b' },
+    { label: 'FNA Usage',   value: fmt(fnaBW)  + ' Mbps',   sub: '', accent: '#3b82f6' },
+    { label: 'CDN Usage',   value: fmt(cdnBW)  + ' Mbps',   sub: '', accent: '#8b5cf6' },
+    { label: 'Total Usage (Excl. NTTN)', value: fmt(totalUsage) + ' Mbps', sub: users ? fmt(totalUsage / users) + ' Mbps / user' : '0.00 Mbps / user', accent: '#ec4899' },
+  ];
+
+  document.getElementById('bwResults').innerHTML = cards.map(c => `
+    <div class="card" style="--accent:${c.accent}">
+      <div class="label">${c.label}</div>
+      <div class="value">${c.value}</div>
+      ${c.sub ? `<div class="sub">${c.sub}</div>` : ''}
+    </div>
+  `).join('');
+
+  const nttnRateDisplay = nttnPriceManual
+    ? `Manual (${fmt(nttnCost)} TK)`
+    : `${fmt(nttnRate)} <span class="tier-tag">${tierLabel}</span>`;
+
+  const rows = [
+    { name: 'NTTN Bandwidth', bw: nttnBW, rate: nttnRateDisplay, cost: nttnCost },
+    { name: 'IIG',            bw: iigBW,  rate: fmt(iigPrice), cost: iigCost },
+    { name: 'GGC',            bw: ggcBW,  rate: fmt(ggcPrice), cost: ggcCost },
+    { name: 'FNA',            bw: fnaBW,  rate: fmt(fnaPrice), cost: fnaCost },
+    { name: 'CDN',            bw: cdnBW,  rate: fmt(cdnPrice), cost: cdnCost },
+  ];
+
+  document.getElementById('costTable').innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.name}</td>
+      <td class="right">${fmt(r.bw)}</td>
+      <td class="right">${r.rate}</td>
+      <td class="right">${fmt(r.cost)} TK</td>
+    </tr>
+  `).join('') + `
+    <tr class="subtotal-row">
+      <td colspan="3">Total Upstream (IIG + GGC + FNA + CDN) — Excl. NTTN</td>
+      <td class="right">${fmt(upstreamCost)} TK</td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="3">Total Monthly Cost (NTTN + Upstream)</td>
+      <td class="right">${fmt(totalCost)} TK</td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="3">Price / User (${fmt(pricePct, 1)}% of ${fmt(basePrice, 0)})</td>
+      <td class="right">${fmt(effectivePricePerUser)} TK</td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="3">Total Monthly Revenue</td>
+      <td class="right">${fmt(totalRevenue)} TK</td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="3">Cost per User</td>
+      <td class="right">${users ? fmt(totalCost / users) : '0.00'} TK</td>
+    </tr>
+  `;
+
+  const plBox = document.getElementById('profitLossBox');
+  if (profit >= 0) {
+    plBox.innerHTML = `
+      <div class="profit">
+        <h2>✓ Monthly Profit</h2>
+        <div class="amount">+${fmt(profit)} TK</div>
+        <div class="note">
+          Revenue: ${fmt(totalRevenue)} TK − Cost: ${fmt(totalCost)} TK
+          ${users ? ` · Profit/User: ${fmt(profit / users)} TK` : ''}
+        </div>
+      </div>`;
+  } else {
+    plBox.innerHTML = `
+      <div class="loss">
+        <h2>⚠ Monthly Loss</h2>
+        <div class="amount">${fmt(profit)} TK</div>
+        <div class="note">
+          Revenue: ${fmt(totalRevenue)} TK − Cost: ${fmt(totalCost)} TK
+          ${users ? ` · Loss/User: ${fmt(Math.abs(profit) / users)} TK` : ''}
+        </div>
+      </div>`;
+  }
+}
+
+// ============ Events ============
+['users','revPerUser','pricePct','iigPrice','ggcPrice','fnaPrice','cdnPrice'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calc);
+});
+
+// NTTN BW manual override
+document.getElementById('nttnBw').addEventListener('input', function() {
+  nttnBwManual = true;
+  calc();
+});
+
+document.getElementById('resetBwBtn').addEventListener('click', function(e) {
+  e.preventDefault();
+  nttnBwManual = false;
+  calc();
+});
+
+// NTTN Price manual override
+document.getElementById('nttnTotal').addEventListener('input', function() {
+  nttnPriceManual = true;
+  calc();
+});
+
+document.getElementById('resetAutoBtn').addEventListener('click', function(e) {
+  e.preventDefault();
+  nttnPriceManual = false;
+  calc();
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+calc();
+</script>
+</body>
+</html>
